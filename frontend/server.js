@@ -1,23 +1,29 @@
-const express = require("express");
-const mongoose = require("mongoose");
-const cors = require("cors");
-require("dotenv").config();
+// frontend/server.js
+import express from 'express';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 const app = express();
-app.use(cors());
-app.use(express.json());
+const PORT = process.env.PORT || 3000;
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB Connected"))
-  .catch(err => console.log(err));
+// __dirname support in ES Module
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-app.use("/api/auth", require("./routes/authRoutes"));
-app.use("/api/snippets", require("./routes/snippetRoutes"));
+// Serve static files from build folder (React production)
+app.use(express.static(path.join(__dirname, 'dist')));
 
-app.get("/", (req, res) => {
-  res.send("API Running");
+// Simple API route (frontend testing)
+app.get('/api/hello', (req, res) => {
+  res.json({ message: 'Hello from frontend server!' });
 });
 
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
+// All other routes -> React index.html
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+});
+
+// Start server
+app.listen(PORT, () => {
+  console.log(`Frontend server running on http://localhost:${PORT}`);
 });
